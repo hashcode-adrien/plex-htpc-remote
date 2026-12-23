@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PlexRemote.Api/PlexRemote.Api.csproj" />
+  </Folder>
+</Solution>

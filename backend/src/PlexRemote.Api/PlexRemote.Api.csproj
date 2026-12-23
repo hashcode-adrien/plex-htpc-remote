@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <!-- Windows seulement : touches clavier envoyées à Plex HTPC (SendInput). -->
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UserSecretsId>plex-remote</UserSecretsId>
+    <RootNamespace>PlexRemote.Api</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>PlexRemote</AssemblyName>
+  </PropertyGroup>
+  <!-- Version installée (Release) : sans fenêtre de console, lancée dans la session de la télé (une console volerait le focus). -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <OutputType>WinExe</OutputType>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,12 @@
+bin/
+obj/
+*.user
+.vs/
+node_modules/
+web/dist/
+backend/src/PlexRemote.Api/wwwroot/
+publish/
+deploy/last-install.log
+web/tsconfig.tsbuildinfo
+# Valeurs propres à la maison (dépôt public) : voir docs/infra.example.md
+docs/*.local.md

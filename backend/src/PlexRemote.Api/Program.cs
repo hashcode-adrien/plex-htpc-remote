@@ -47,6 +47,12 @@ if (string.IsNullOrWhiteSpace(app.Services.GetRequiredService<IOptions<PlexOptio
     Log.MissingToken(app.Logger);
 }
 
+app.Use((context, next) =>
+{
+    Texts.UseLanguageOf(context.Request);
+    return next(context);
+});
+
 app.UseExceptionHandler(errors => errors.Run(async context =>
 {
     var error = context.Features.Get<IExceptionHandlerFeature>()?.Error;
@@ -61,9 +67,9 @@ app.UseExceptionHandler(errors => errors.Run(async context =>
         AdminLockedException e => (StatusCodes.Status429TooManyRequests, e.Message),
         HtpcCompanionUnavailableException e => (StatusCodes.Status502BadGateway, e.Message),
         OperationCanceledException when !context.RequestAborted.IsCancellationRequested =>
-            (StatusCodes.Status504GatewayTimeout, "Le serveur Plex met trop de temps à répondre."),
-        HttpRequestException => (StatusCodes.Status502BadGateway, "Le serveur Plex ne répond pas."),
-        _ => (StatusCodes.Status500InternalServerError, "Erreur inattendue."),
+            (StatusCodes.Status504GatewayTimeout, Texts.T("Le serveur Plex met trop de temps à répondre.", "The Plex server is taking too long to respond.")),
+        HttpRequestException => (StatusCodes.Status502BadGateway, Texts.T("Le serveur Plex ne répond pas.", "The Plex server is not responding.")),
+        _ => (StatusCodes.Status500InternalServerError, Texts.T("Erreur inattendue.", "Unexpected error.")),
     };
     context.Response.StatusCode = status;
     await Results.Problem(title: title, statusCode: status).ExecuteAsync(context);
@@ -243,7 +249,7 @@ admin.MapPost("/pin", (PinRequest request, HttpContext context, AdminAuth auth, 
     // Premier PIN : libre ; changement : session ouverte exigée.
     if (auth.PinSet && !auth.IsSignedIn(context))
     {
-        return Results.Problem(title: "Code PIN requis.", statusCode: StatusCodes.Status401Unauthorized);
+        return Results.Problem(title: Texts.T("Code PIN requis.", "PIN code required."), statusCode: StatusCodes.Status401Unauthorized);
     }
 
     auth.SetPin(request.Pin);
@@ -255,7 +261,7 @@ admin.MapPost("/login", (PinRequest request, HttpContext context, AdminAuth auth
 {
     if (!auth.Verify(request.Pin, context.Connection.RemoteIpAddress?.ToString()))
     {
-        return Results.Problem(title: "Code incorrect.", statusCode: StatusCodes.Status401Unauthorized);
+        return Results.Problem(title: Texts.T("Code incorrect.", "Wrong code."), statusCode: StatusCodes.Status401Unauthorized);
     }
 
     auth.SignIn(context);
@@ -270,7 +276,7 @@ admin.MapPost("/logout", (HttpContext context, AdminAuth auth) =>
 var secured = admin.MapGroup("").AddEndpointFilter(async (context, next) =>
     context.HttpContext.RequestServices.GetRequiredService<AdminAuth>().IsSignedIn(context.HttpContext)
         ? await next(context)
-        : Results.Problem(title: "Code PIN requis.", statusCode: StatusCodes.Status401Unauthorized));
+        : Results.Problem(title: Texts.T("Code PIN requis.", "PIN code required."), statusCode: StatusCodes.Status401Unauthorized));
 secured.MapPut("/settings", (AppSettings request, SettingsStore settings) => settings.Save(request));
 
 // HTPC Companion (kiosque, économiseur, déverrouillage…) : relais vers son API d'administration (127.0.0.1, clé dédiée).

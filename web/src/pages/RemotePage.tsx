@@ -30,6 +30,7 @@ import { cleanEpisodeTitle, formatClock, seasonEpisode, tap } from "../format";
 import { MediaTags } from "../components/MediaTags";
 import { notifyError } from "../toaster";
 import { tabBarHeight, useLandscape, useShortHeight, useShortLandscape } from "../viewport";
+import { t } from "../i18n";
 
 /**
  * Télécommande sur un seul écran, sans défilement : zone fixe entre le haut de l'écran et la barre d'onglets.
@@ -69,19 +70,19 @@ export function RemotePage({
   ) : unreachable || !status?.player ? (
     <Flex gap="3" align="center" p="4" borderRadius="xl" bg="bg.muted" color="fg.muted">
       <WarningCircle size={24} />
-      <Text fontSize="sm">{unreachable ? NETWORK_ERROR : "Plex HTPC n'est pas lancé, ou n'est pas visible du serveur Plex."}</Text>
+      <Text fontSize="sm">{unreachable ? NETWORK_ERROR : t("Plex HTPC n'est pas lancé, ou n'est pas visible du serveur Plex.", "Plex HTPC is not running, or the Plex server cannot see it.")}</Text>
     </Flex>
   ) : status.nowPlaying ? (
     <NowPlayingCard nowPlaying={status.nowPlaying} onPlayback={playback} onSeeked={refresh} dense={dense} />
   ) : (
     <Text fontSize="sm" color="fg.muted" textAlign="center">
-      Rien en cours de lecture sur {status.player.name}.
+      {t("Rien en cours de lecture sur", "Nothing playing on")} {status.player.name}.
     </Text>
   );
 
   const notice = reconnecting ? (
     <Text fontSize="xs" color="brand.fg" textAlign="center" mb="1">
-      Connexion perdue, nouvelle tentative…
+      {t("Connexion perdue, nouvelle tentative…", "Connection lost, retrying…")}
     </Text>
   ) : null;
   const keys = <SecondaryKeys onNav={nav} labels={!shortLandscape} dense={dense} />;
@@ -201,7 +202,7 @@ function VolumeSlider() {
   return (
     <Flex direction="column" align="center" gap="2" py="1" flexShrink="0" w="12" opacity={disabled ? 0.5 : 1}>
       <IconButton
-        aria-label={muted ? "Rétablir le son" : "Couper le son"}
+        aria-label={muted ? t("Rétablir le son", "Unmute") : t("Couper le son", "Mute")}
         variant="ghost"
         size="sm"
         borderRadius="full"
@@ -271,7 +272,7 @@ function VolumeSlider() {
       <Text fontSize="xs" color="fg.muted" fontVariantNumeric="tabular-nums">
         {disabled ? "–" : level}
       </Text>
-      <IconButton aria-label="Réglages" variant="ghost" size="xs" borderRadius="full" color="fg.muted" onClick={() => navigate("/settings")}>
+      <IconButton aria-label={t("Réglages", "Settings")} variant="ghost" size="xs" borderRadius="full" color="fg.muted" onClick={() => navigate("/settings")}>
         <GearSix />
       </IconButton>
     </Flex>
@@ -324,7 +325,7 @@ function NowPlayingCard({
                   <MediaTags media={item.media} season={episodeInfo?.season} />
                 </Box>
                 <Text fontWeight="bold" lineClamp={1}>
-                  {episodeInfo ? `Épisode ${episodeInfo.episode} - ` : ""}
+                  {episodeInfo ? `${t("Épisode", "Episode")} ${episodeInfo.episode} - ` : ""}
                   {cleanEpisodeTitle(item.title)}
                 </Text>
               </>
@@ -339,10 +340,10 @@ function NowPlayingCard({
               </>
             )}
             <Text fontSize="xs" color="fg.muted">
-              {state === "paused" ? "En pause" : state === "buffering" ? "Chargement…" : "En lecture"}
+              {state === "paused" ? t("En pause", "Paused") : state === "buffering" ? t("Chargement…", "Loading…") : t("En lecture", "Playing")}
             </Text>
           </Box>
-          <IconButton aria-label="Arrêter" variant="ghost" size="sm" borderRadius="full" color="fg.muted" flexShrink="0" onClick={() => onPlayback("stop")}>
+          <IconButton aria-label={t("Arrêter", "Stop")} variant="ghost" size="sm" borderRadius="full" color="fg.muted" flexShrink="0" onClick={() => onPlayback("stop")}>
             <Stop weight="fill" />
           </IconButton>
         </Flex>
@@ -363,7 +364,7 @@ function NowPlayingCard({
                 .catch(notifyError)
                 .finally(() => setDragging(null));
             }}
-            aria-label={["Position de lecture"]}
+            aria-label={[t("Position de lecture", "Playback position")]}
           >
             <Slider.Control>
               <Slider.Track bg="whiteAlpha.300">
@@ -379,14 +380,14 @@ function NowPlayingCard({
         </Box>
 
         <Flex justify="space-between" align="center">
-          <TransportButton label="Précédent" size={transport} onClick={() => onPlayback("skipPrevious")}>
+          <TransportButton label={t("Précédent", "Previous")} size={transport} onClick={() => onPlayback("skipPrevious")}>
             <SkipBack weight="fill" />
           </TransportButton>
-          <TransportButton label="Reculer" size={transport} onClick={() => onPlayback("stepBack")}>
+          <TransportButton label={t("Reculer", "Rewind")} size={transport} onClick={() => onPlayback("stepBack")}>
             <Rewind weight="fill" />
           </TransportButton>
           <IconButton
-            aria-label={playing ? "Pause" : "Lecture"}
+            aria-label={playing ? "Pause" : t("Lecture", "Play")}
             colorPalette="brand"
             borderRadius="full"
             boxSize={dense ? "12" : "16"}
@@ -395,10 +396,10 @@ function NowPlayingCard({
           >
             {playing ? <Pause weight="fill" /> : <Play weight="fill" />}
           </IconButton>
-          <TransportButton label="Avancer" size={transport} onClick={() => onPlayback("stepForward")}>
+          <TransportButton label={t("Avancer", "Fast forward")} size={transport} onClick={() => onPlayback("stepForward")}>
             <FastForward weight="fill" />
           </TransportButton>
-          <TransportButton label="Suivant" size={transport} onClick={() => onPlayback("skipNext")}>
+          <TransportButton label={t("Suivant", "Next")} size={transport} onClick={() => onPlayback("skipNext")}>
             <SkipForward weight="fill" />
           </TransportButton>
         </Flex>
@@ -456,8 +457,8 @@ function DPad({ onNav }: { onNav: (a: NavAction) => void }) {
         boxShadow="inset 0 1px 0 rgba(255,255,255,0.06), 0 10px 30px rgba(0,0,0,0.5)"
         p="2"
       >
-        {arrow("moveUp", "Haut", <CaretUp weight="bold" />, "up")}
-        {arrow("moveLeft", "Gauche", <CaretLeft weight="bold" />, "left")}
+        {arrow("moveUp", t("Haut", "Up"), <CaretUp weight="bold" />, "up")}
+        {arrow("moveLeft", t("Gauche", "Left"), <CaretLeft weight="bold" />, "left")}
         <Center gridArea="ok">
           <IconButton
             aria-label="OK"
@@ -477,8 +478,8 @@ function DPad({ onNav }: { onNav: (a: NavAction) => void }) {
             OK
           </IconButton>
         </Center>
-        {arrow("moveRight", "Droite", <CaretRight weight="bold" />, "right")}
-        {arrow("moveDown", "Bas", <CaretDown weight="bold" />, "down")}
+        {arrow("moveRight", t("Droite", "Right"), <CaretRight weight="bold" />, "right")}
+        {arrow("moveDown", t("Bas", "Down"), <CaretDown weight="bold" />, "down")}
       </Grid>
     </Center>
   );
@@ -520,14 +521,14 @@ function SecondaryKeys({ onNav, labels, dense }: { onNav: (a: NavAction) => void
 
   return (
     <Grid templateColumns={`repeat(${canPowerOff ? 5 : 4}, 1fr)`} gap="2">
-      {key("back", "Retour", <ArrowUUpLeft />)}
-      {keyboard && key("home", "Accueil", <House />)}
+      {key("back", t("Retour", "Back"), <ArrowUUpLeft />)}
+      {keyboard && key("home", t("Accueil", "Home"), <House />)}
       {keyboard && key("contextMenu", "Options", <DotsThreeOutline />)}
-      {keyboard && key("toggleOSD", "Infos", <Info />)}
+      {keyboard && key("toggleOSD", t("Infos", "Info"), <Info />)}
       {canPowerOff && (
         <Stack align="center" gap="1">
           <IconButton
-            aria-label={armed ? "Confirmer l'extinction" : "Éteindre la télé"}
+            aria-label={armed ? t("Confirmer l'extinction", "Confirm power off") : t("Éteindre la télé", "Turn the TV off")}
             boxSize={dense ? "11" : "14"}
             borderRadius="full"
             variant={armed ? "solid" : "subtle"}
@@ -540,7 +541,7 @@ function SecondaryKeys({ onNav, labels, dense }: { onNav: (a: NavAction) => void
           </IconButton>
           {labels && (
             <Text fontSize="2xs" color={armed ? "red.fg" : "fg.muted"}>
-              {armed ? "Confirmer" : "Éteindre"}
+              {armed ? t("Confirmer", "Confirm") : t("Éteindre", "Power off")}
             </Text>
           )}
         </Stack>

@@ -35,7 +35,7 @@ public sealed class HtpcCompanionClient(HttpClient http, IOptions<HtpcCompanionO
     {
         if (!Configured)
         {
-            throw new HtpcCompanionUnavailableException("HTPC Companion n'est pas relié (clé absente) : relancer l'installation de Plex Remote.");
+            throw new HtpcCompanionUnavailableException(Texts.T("HTPC Companion n'est pas relié (clé absente) : relancer l'installation de Plex Remote.", "HTPC Companion is not linked (missing key): run the Plex Remote installer again."));
         }
 
         using var request = new HttpRequestMessage(method, path);
@@ -52,7 +52,7 @@ public sealed class HtpcCompanionClient(HttpClient http, IOptions<HtpcCompanionO
         }
         catch (HttpRequestException)
         {
-            throw new HtpcCompanionUnavailableException("Le service HTPC Companion (HtpcUnlock) ne répond pas.");
+            throw new HtpcCompanionUnavailableException(Texts.T("Le service HTPC Companion (HtpcUnlock) ne répond pas.", "The HTPC Companion service (HtpcUnlock) is not responding."));
         }
     }
 }

@@ -11,6 +11,7 @@ import { RemotePage } from "./pages/RemotePage";
 import { SearchPage } from "./pages/SearchPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { tabBarHeight, useShortLandscape } from "./viewport";
+import { t } from "./i18n";
 
 export function App() {
   const location = useLocation();
@@ -63,14 +64,14 @@ export function App() {
         >
           {libraries.data?.map((l) => (
             <Tab key={l.key} to={`/library/${l.key}`} icon={l.type === "movie" ? <FilmSlate /> : <MonitorPlay />} compact={compact}>
-              {l.type === "movie" ? "Films" : "Séries"}
+              {l.type === "movie" ? t("Films", "Movies") : t("Séries", "Shows")}
             </Tab>
           ))}
           <Tab to="/search" icon={<MagnifyingGlass />} compact={compact}>
-            Rechercher
+            {t("Rechercher", "Search")}
           </Tab>
           <Tab to="/remote" icon={<Television />} compact={compact}>
-            Télécommande
+            {t("Télécommande", "Remote")}
           </Tab>
         </Flex>
       </Box>

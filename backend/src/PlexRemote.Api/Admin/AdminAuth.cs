@@ -62,7 +62,7 @@ public sealed partial class AdminAuth(string path, ILogger<AdminAuth> logger)
     {
         if (!PinFormat().IsMatch(pin))
         {
-            throw new InvalidPinException("Le code doit faire 4 à 12 chiffres.");
+            throw new InvalidPinException(Texts.T("Le code doit faire 4 à 12 chiffres.", "The code must be 4 to 12 digits long."));
         }
 
         var salt = RandomNumberGenerator.GetBytes(16);
@@ -80,7 +80,7 @@ public sealed partial class AdminAuth(string path, ILogger<AdminAuth> logger)
             var now = DateTimeOffset.UtcNow;
             if (now < _lockedUntil)
             {
-                throw new AdminLockedException($"Trop d'essais : réessayer dans {Math.Ceiling((_lockedUntil - now).TotalMinutes)} min.");
+                throw new AdminLockedException(Texts.T($"Trop d'essais : réessayer dans {Math.Ceiling((_lockedUntil - now).TotalMinutes)} min.", $"Too many attempts: try again in {Math.Ceiling((_lockedUntil - now).TotalMinutes)} min."));
             }
 
             if (Current is { PinHash: { } stored, PinSalt: { } salt }

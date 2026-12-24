@@ -80,7 +80,7 @@ public sealed class DenonClient(IOptions<DenonOptions> options) : IDisposable
     {
         if (!Configured)
         {
-            throw new DenonUnavailableException("Ampli non configuré (Denon:Host).");
+            throw new DenonUnavailableException(Texts.T("Ampli non configuré (Denon:Host).", "No receiver configured (Denon:Host)."));
         }
 
         await _gate.WaitAsync(ct);
@@ -95,7 +95,7 @@ public sealed class DenonClient(IOptions<DenonOptions> options) : IDisposable
             }
             catch (Exception e) when (e is SocketException or OperationCanceledException && !ct.IsCancellationRequested)
             {
-                throw new DenonUnavailableException("L'ampli Denon ne répond pas.");
+                throw new DenonUnavailableException(Texts.T("L'ampli Denon ne répond pas.", "The Denon receiver is not responding."));
             }
 
             var stream = client.GetStream();
@@ -131,7 +131,7 @@ public sealed class DenonClient(IOptions<DenonOptions> options) : IDisposable
         }
         catch (IOException)
         {
-            throw new DenonUnavailableException("La connexion à l'ampli Denon a été coupée.");
+            throw new DenonUnavailableException(Texts.T("La connexion à l'ampli Denon a été coupée.", "The connection to the Denon receiver was closed."));
         }
         finally
         {
@@ -162,7 +162,7 @@ public sealed class DenonClient(IOptions<DenonOptions> options) : IDisposable
 
         return level is { } l
             ? new VolumeDto(l, max, muted)
-            : throw new DenonUnavailableException("Réponse inattendue de l'ampli Denon.");
+            : throw new DenonUnavailableException(Texts.T("Réponse inattendue de l'ampli Denon.", "Unexpected response from the Denon receiver."));
     }
 
     /// <summary>« 50 » → 50 ; « 505 » → 50,5 (trois chiffres : le dernier est une demi-unité).</summary>

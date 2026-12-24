@@ -5,6 +5,7 @@ import { imageUrl, useChildren, useDetail, type Item } from "../api";
 import { usePlayOnTv } from "../components/usePlayOnTv";
 import { MediaTags } from "../components/MediaTags";
 import { episodeCode, formatClock, formatDuration } from "../format";
+import { t } from "../i18n";
 
 export function DetailPage() {
   const { key } = useParams();
@@ -22,7 +23,7 @@ export function DetailPage() {
         </AspectRatio>
         <Box position="absolute" inset="0" bgGradient="to-b" gradientFrom="blackAlpha.500" gradientVia="transparent" gradientTo="bg" />
         <IconButton
-          aria-label="Retour"
+          aria-label={t("Retour", "Back")}
           position="absolute"
           top="calc(env(safe-area-inset-top) + 12px)"
           left="3"
@@ -60,7 +61,7 @@ function ItemDetail({ item, onDeck }: { item: Item; onDeck: Item | null }) {
   const meta = [
     item.type === "episode" ? episodeCode(item.parentIndex, item.index) : null,
     item.year,
-    isShow ? (item.childCount ? `${item.childCount} saison${item.childCount > 1 ? "s" : ""}` : null) : formatDuration(item.duration),
+    isShow ? (item.childCount ? `${item.childCount} ${t("saison", "season")}${item.childCount > 1 ? "s" : ""}` : null) : formatDuration(item.duration),
     item.contentRating,
     item.audienceRating ? `★ ${item.audienceRating.toFixed(1)}` : null,
   ].filter(Boolean);
@@ -107,7 +108,7 @@ function ItemDetail({ item, onDeck }: { item: Item; onDeck: Item | null }) {
             )}
             {item.watched && (
               <Badge colorPalette="brand" size="sm">
-                <Check /> Vu
+                <Check /> {t("Vu", "Watched")}
               </Badge>
             )}
           </HStack>
@@ -131,11 +132,11 @@ function ItemDetail({ item, onDeck }: { item: Item; onDeck: Item | null }) {
             <Play weight="fill" />
             <Box textAlign="start" minW="0" flex="1">
               <Text fontWeight="bold" lineClamp={1}>
-                {resumable ? "Reprendre" : "Lire"}
-                {isShow && ` · Saison ${target.parentIndex ?? "?"} · Épisode ${target.index ?? "?"}`}
+                {resumable ? t("Reprendre", "Resume") : t("Lire", "Play")}
+                {isShow && ` · ${t("Saison", "Season")} ${target.parentIndex ?? "?"} · ${t("Épisode", "Episode")} ${target.index ?? "?"}`}
               </Text>
               <Text fontSize="xs" fontWeight="normal" opacity="0.8" lineClamp={1}>
-                {[isShow ? target.title : "sur la TV", resumable ? `à ${formatClock(target.viewOffset ?? 0)}` : null, target.duration ? `sur ${formatDuration(target.duration)}` : null]
+                {[isShow ? target.title : t("sur la TV", "on the TV"), resumable ? `${t("à", "at")} ${formatClock(target.viewOffset ?? 0)}` : null, target.duration ? t(`sur ${formatDuration(target.duration)}`, `${formatDuration(target.duration)} total`) : null]
                   .filter(Boolean)
                   .join(" · ")}
               </Text>
@@ -144,7 +145,7 @@ function ItemDetail({ item, onDeck }: { item: Item; onDeck: Item | null }) {
           {resumable && (
             <Button size="lg" variant="subtle" borderRadius="full" loading={pending?.ratingKey === target.ratingKey && !pending.resume} onClick={() => play(target.ratingKey, false)}>
               <ArrowCounterClockwise />
-              Depuis le début
+              {t("Depuis le début", "From the beginning")}
             </Button>
           )}
         </Stack>
@@ -160,8 +161,8 @@ function ItemDetail({ item, onDeck }: { item: Item; onDeck: Item | null }) {
       {(item.genres.length > 0 || item.directors.length > 0) && (
         <Stack gap="1" fontSize="xs" color="fg.muted">
           {item.genres.length > 0 && <Text>{item.genres.join(", ")}</Text>}
-          {item.directors.length > 0 && <Text>Réalisation : {item.directors.join(", ")}</Text>}
-          {item.cast.length > 0 && <Text lineClamp={2}>Avec : {item.cast.join(", ")}</Text>}
+          {item.directors.length > 0 && <Text>{t("Réalisation :", "Directed by")} {item.directors.join(", ")}</Text>}
+          {item.cast.length > 0 && <Text lineClamp={2}>{t("Avec :", "With")} {item.cast.join(", ")}</Text>}
         </Stack>
       )}
 
@@ -234,7 +235,7 @@ function EpisodeRow({ episode }: { episode: Item }) {
         </Box>
       </Link>
       <IconButton
-        aria-label={`Lire ${episode.title}`}
+        aria-label={`${t("Lire", "Play")} ${episode.title}`}
         borderRadius="full"
         variant="subtle"
         loading={pending?.ratingKey === episode.ratingKey}

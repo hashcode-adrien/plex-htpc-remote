@@ -15,6 +15,7 @@ backend/                       # .NET 11, Directory.Build.props (warnings = erre
   src/PlexRemote.Api/          # API minimale + fichiers de la PWA (wwwroot, généré par le build web, ignoré par git)
     Plex/PlexClient.cs         # accès au serveur Plex et commandes Companion
     Plex/PlexModels.cs         # JSON du serveur Plex (champs utiles seulement)
+    Texts.cs                   # messages de l'API en français ou en anglais (Accept-Language)
     Contracts.cs               # objets renvoyés à la PWA (ItemDto…)
     Keyboard/KeyboardSender.cs # touches clavier à Plex HTPC (SendInput, session de l'écran)
     FileLogger.cs              # journal fichier (version installée, sans console)
@@ -111,7 +112,10 @@ web/                           # React 19, Vite, TypeScript strict, Chakra UI 3,
 
 ## Règles
 
-- Interface en français, thème sombre unique (accent ambre Plex `brand.500` `#E5A00D`), mobile d'abord (iPhone, `viewport-fit=cover`,
+- Interface en français et en anglais, selon la langue du téléphone (français, sinon anglais ; pas de réglage) : tout texte affiché
+  passe par `t("français", "anglais")` (`web/src/i18n.ts`), tout message d'erreur de l'API par `Texts.T(…)` ; journal en français.
+  Images du README (`docs/images/`) : application réelle avec titres et affiches inventés, jamais la bibliothèque de la maison.
+- Thème sombre unique (accent ambre Plex `brand.500` `#E5A00D`), mobile d'abord (iPhone, `viewport-fit=cover`,
   marges `env(safe-area-inset-*)`), icônes Phosphor uniquement. Couleurs par jetons du thème (`theme.ts`), jamais en dur dans les écrans.
 - Télécommande (`RemotePage`) : **un seul écran, jamais de défilement**, portrait comme paysage. Zone fixe entre le haut
   (`safe-area-inset-top`) et la barre d'onglets (`tabBarHeight`, 44 px sans libellés en paysage peu haut) ; croix

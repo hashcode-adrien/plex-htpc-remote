@@ -5,13 +5,14 @@ import { useParams, useSearchParams } from "react-router";
 import { fetchLibraryPage, useContinue, useLibraries } from "../api";
 import { Poster } from "../components/Poster";
 import { ResumeCard } from "../components/ResumeCard";
+import { t } from "../i18n";
 
 const SORTS = [
-  { value: "addedAt:desc", label: "Ajout récent" },
-  { value: "titleSort", label: "Titre" },
-  { value: "year:desc", label: "Année" },
-  { value: "audienceRating:desc", label: "Note" },
-  { value: "lastViewedAt:desc", label: "Vu récemment" },
+  { value: "addedAt:desc", label: t("Ajout récent", "Recently added") },
+  { value: "titleSort", label: t("Titre", "Title") },
+  { value: "year:desc", label: t("Année", "Year") },
+  { value: "audienceRating:desc", label: t("Note", "Rating") },
+  { value: "lastViewedAt:desc", label: t("Vu récemment", "Recently watched") },
 ];
 const PAGE = 60;
 
@@ -67,11 +68,11 @@ export function LibraryPage() {
     <Box px="4" pt="calc(env(safe-area-inset-top) + 16px)">
       <Flex align="baseline" justify="space-between" mb="4">
         <Heading size="2xl" fontWeight="bold" letterSpacing="tight">
-          {isShow ? "Séries" : "Films"}
+          {isShow ? t("Séries", "Shows") : t("Films", "Movies")}
         </Heading>
         {total != null && (
           <Text fontSize="sm" color="fg.muted">
-            {total} {isShow ? "séries" : "films"}
+            {total} {isShow ? t("séries", "shows") : t("films", "movies")}
           </Text>
         )}
       </Flex>
@@ -79,7 +80,7 @@ export function LibraryPage() {
       {continueItems.length > 0 && !unwatched && (
         <Box mb="6">
           <Text fontSize="sm" fontWeight="semibold" color="fg.muted" mb="2">
-            Reprendre
+            {t("Reprendre", "Continue watching")}
           </Text>
           <Stack gap="2">
             {continueItems.map((i) => (
@@ -107,7 +108,7 @@ export function LibraryPage() {
           colorPalette={unwatched ? "brand" : "gray"}
           onClick={() => update("nonvus", unwatched ? null : "1")}
         >
-          Non vus
+          {t("Non vus", "Unwatched")}
         </Button>
       </HStack>
 

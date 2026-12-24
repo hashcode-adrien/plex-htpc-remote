@@ -1,6 +1,7 @@
 import { Badge, HStack } from "@chakra-ui/react";
 import { FilmStrip, MonitorPlay, SpeakerHigh, Sun } from "@phosphor-icons/react";
 import type { MediaInfo } from "../api";
+import { t } from "../i18n";
 
 const RESOLUTION: Record<string, string> = { "4k": "4K", "1080": "HD 1080p", "720": "HD 720p", sd: "SD", "480": "SD", "576": "SD" };
 const VIDEO: Record<string, string> = { h264: "H.264", hevc: "HEVC", av1: "AV1", vc1: "VC-1", mpeg2video: "MPEG-2", vp9: "VP9" };
@@ -25,13 +26,13 @@ function layout(channels: number | null) {
     case 1:
       return "Mono";
     case 2:
-      return "Stéréo";
+      return t("Stéréo", "Stereo");
     case 6:
       return "5.1";
     case 8:
       return "7.1";
     default:
-      return `${channels} can.`;
+      return `${channels} ${t("can.", "ch.")}`;
   }
 }
 
@@ -63,7 +64,7 @@ export function MediaTags({ media, season }: { media: MediaInfo | null; season?:
     <HStack gap="1" wrap="wrap">
       {season != null && (
         <Badge colorPalette="brand" variant="solid" size="sm">
-          Saison {season}
+          {t("Saison", "Season")} {season}
         </Badge>
       )}
       {resolution && (

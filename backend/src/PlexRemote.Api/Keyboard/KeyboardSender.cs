@@ -33,13 +33,13 @@ public static partial class KeyboardSender
     {
         if (!Available)
         {
-            throw new KeyboardException("Touches indisponibles : la télécommande ne tourne pas dans la session affichée à l'écran.");
+            throw new KeyboardException(Texts.T("Touches indisponibles : la télécommande ne tourne pas dans la session affichée à l'écran.", "Keys unavailable: the remote is not running in the session shown on the screen."));
         }
 
         var foreground = ForegroundProcessName();
         if (!string.Equals(foreground, PlexProcess, StringComparison.OrdinalIgnoreCase))
         {
-            throw new KeyboardException($"Plex HTPC n'est pas au premier plan ({foreground ?? "aucune fenêtre"}).");
+            throw new KeyboardException(Texts.T($"Plex HTPC n'est pas au premier plan ({foreground ?? "aucune fenêtre"}).", $"Plex HTPC is not in the foreground ({foreground ?? "no window"})."));
         }
 
         var vk = (ushort)char.ToUpperInvariant(key);
@@ -53,7 +53,8 @@ public static partial class KeyboardSender
         if (SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<Input>()) != inputs.Length)
         {
             // Bureau verrouillé ou fenêtre élevée (UIPI) : la touche est refusée.
-            throw new KeyboardException($"Touche refusée par Windows (session verrouillée ?), code {Marshal.GetLastPInvokeError()}.");
+            var error = Marshal.GetLastPInvokeError();
+            throw new KeyboardException(Texts.T($"Touche refusée par Windows (session verrouillée ?), code {error}.", $"Key refused by Windows (locked session?), code {error}."));
         }
     }
 

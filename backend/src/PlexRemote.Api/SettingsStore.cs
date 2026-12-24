@@ -34,7 +34,7 @@ public sealed class SettingsStore(string path)
     {
         if (settings.VolumeMin < 0 || settings.VolumeMax > 98 || settings.VolumeMin >= settings.VolumeMax)
         {
-            throw new InvalidSettingsException("Bornes de volume invalides : 0 ≤ minimum < maximum ≤ 98.");
+            throw new InvalidSettingsException(Texts.T("Bornes de volume invalides : 0 ≤ minimum < maximum ≤ 98.", "Invalid volume limits: 0 ≤ minimum < maximum ≤ 98."));
         }
 
         lock (_gate)

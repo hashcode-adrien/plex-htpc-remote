@@ -7,6 +7,15 @@ import { BrowserRouter } from "react-router";
 import { App } from "./App";
 import { Toaster } from "./toaster";
 import { system } from "./theme";
+import { french } from "./i18n";
+
+// index.html est en français : titre, nom de l'icône d'accueil et manifeste anglais pour les autres langues.
+if (!french) {
+  document.documentElement.lang = "en";
+  document.title = "Plex Remote";
+  document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute("content", "Plex Remote");
+  document.querySelector('link[rel="manifest"]')?.setAttribute("href", "/manifest.en.webmanifest");
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {

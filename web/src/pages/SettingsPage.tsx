@@ -20,6 +20,7 @@ import {
 } from "../api";
 import { ConfigEditor } from "../components/ConfigEditor";
 import { notifyError } from "../toaster";
+import { t } from "../i18n";
 
 /**
  * Réglages, protégés par un code PIN (choisi à la première ouverture ; la télécommande reste libre d'accès) :
@@ -32,11 +33,11 @@ export function SettingsPage() {
   return (
     <Box px="4" pt="calc(env(safe-area-inset-top) + 16px)" maxW="xl" mx="auto">
       <Flex align="center" gap="1" mb="6" ms="-2">
-        <IconButton aria-label="Retour à la télécommande" variant="ghost" borderRadius="full" fontSize="22px" onClick={() => navigate("/remote")}>
+        <IconButton aria-label={t("Retour à la télécommande", "Back to the remote")} variant="ghost" borderRadius="full" fontSize="22px" onClick={() => navigate("/remote")}>
           <CaretLeft />
         </IconButton>
         <Heading size="2xl" fontWeight="bold" letterSpacing="tight" flex="1">
-          Réglages
+          {t("Réglages", "Settings")}
         </Heading>
         {status.data?.signedIn && <SignOut />}
       </Flex>
@@ -99,7 +100,7 @@ function PinForm({ create }: { create?: boolean }) {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (create && pin !== confirm) {
-      setError("Les deux codes sont différents.");
+      setError(t("Les deux codes sont différents.", "The two codes do not match."));
       return;
     }
     setBusy(true);
@@ -109,7 +110,7 @@ function PinForm({ create }: { create?: boolean }) {
       .catch((err: unknown) => {
         setPin("");
         setConfirm("");
-        setError(err instanceof Error ? err.message : "Erreur");
+        setError(err instanceof Error ? err.message : t("Erreur", "Error"));
       })
       .finally(() => setBusy(false));
   };
@@ -120,18 +121,21 @@ function PinForm({ create }: { create?: boolean }) {
         <LockSimple size={36} />
         <Text fontSize="sm" color="fg.muted">
           {create
-            ? "Choisissez un code (4 à 12 chiffres). Il sera demandé pour ouvrir les réglages, une fois par mois sur chaque téléphone."
-            : "Code des réglages"}
+            ? t(
+                "Choisissez un code (4 à 12 chiffres). Il sera demandé pour ouvrir les réglages, une fois par mois sur chaque téléphone.",
+                "Choose a code (4 to 12 digits). It will be asked for to open the settings, once a month on each phone.",
+              )
+            : t("Code des réglages", "Settings code")}
         </Text>
-        <PinInput value={pin} onChange={setPin} placeholder="Code" autoFocus />
-        {create && <PinInput value={confirm} onChange={setConfirm} placeholder="Confirmer le code" />}
+        <PinInput value={pin} onChange={setPin} placeholder={t("Code", "Code")} autoFocus />
+        {create && <PinInput value={confirm} onChange={setConfirm} placeholder={t("Confirmer le code", "Confirm the code")} />}
         {error && (
           <Text fontSize="sm" color="red.fg">
             {error}
           </Text>
         )}
         <Button type="submit" colorPalette="brand" w="full" loading={busy} disabled={pin.length < 4}>
-          {create ? "Enregistrer le code" : "Ouvrir"}
+          {create ? t("Enregistrer le code", "Save the code") : t("Ouvrir", "Open")}
         </Button>
       </Stack>
     </form>
@@ -150,7 +154,7 @@ function SignOut() {
           .catch(notifyError)
       }
     >
-      Verrouiller
+      {t("Verrouiller", "Lock")}
     </Button>
   );
 }
@@ -172,9 +176,12 @@ function VolumeBounds() {
   };
 
   return (
-    <Card title="Volume de l'ampli">
+    <Card title={t("Volume de l'ampli", "Receiver volume")}>
       <Text fontSize="sm" color="fg.muted">
-        Le curseur de la télécommande va du minimum au maximum ; elle ne règle jamais le volume au-delà (80 = 0 dB).
+        {t(
+          "Le curseur de la télécommande va du minimum au maximum ; elle ne règle jamais le volume au-delà (80 = 0 dB).",
+          "The slider on the remote goes from the minimum to the maximum; the remote never sets the volume beyond them (80 = 0 dB).",
+        )}
       </Text>
       <Slider.Root
         mt="4"
@@ -188,7 +195,7 @@ function VolumeBounds() {
         disabled={!settings.data}
         onValueChange={(e) => setRange(e.value)}
         onValueChangeEnd={(e) => save(e.value)}
-        aria-label={["Volume minimum", "Volume maximum"]}
+        aria-label={[t("Volume minimum", "Minimum volume"), t("Volume maximum", "Maximum volume")]}
       >
         <Slider.Control>
           <Slider.Track bg="whiteAlpha.300">
@@ -239,20 +246,26 @@ function UnlockPassword() {
   };
 
   return (
-    <Card title="Déverrouillage de la session">
+    <Card title={t("Déverrouillage de la session", "Session unlock")}>
       <Text fontSize="sm" color="fg.muted">
         {htpc.isError
           ? htpc.error.message
           : htpc.data?.passwordUser
-            ? `Mot de passe enregistré pour ${htpc.data.passwordUser}. Le changer ici si celui de Windows change.`
-            : `Aucun mot de passe enregistré : Home Assistant ne peut pas déverrouiller ${typeof user === "string" ? user : "la session"}.`}
+            ? t(
+                `Mot de passe enregistré pour ${htpc.data.passwordUser}. Le changer ici si celui de Windows change.`,
+                `Password saved for ${htpc.data.passwordUser}. Change it here if the Windows password changes.`,
+              )
+            : t(
+                `Aucun mot de passe enregistré : Home Assistant ne peut pas déverrouiller ${typeof user === "string" ? user : "la session"}.`,
+                `No password saved: Home Assistant cannot unlock ${typeof user === "string" ? user : "the session"}.`,
+              )}
       </Text>
       <form onSubmit={submit}>
         <Flex gap="2" mt="2">
           <Input
             type="password"
             autoComplete="new-password"
-            placeholder={`Mot de passe Windows${typeof user === "string" ? ` de ${user}` : ""}`}
+            placeholder={`${t("Mot de passe Windows", "Windows password")}${typeof user === "string" ? ` ${t("de", "for")} ${user}` : ""}`}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             bg="bg.emphasized"
@@ -260,7 +273,7 @@ function UnlockPassword() {
             disabled={!htpc.data}
           />
           <Button type="submit" colorPalette="brand" loading={busy} disabled={!password}>
-            Enregistrer
+            {t("Enregistrer", "Save")}
           </Button>
         </Flex>
       </form>
@@ -291,7 +304,7 @@ function HtpcCompanion() {
     return (
       <Card title="HTPC Companion">
         <Text fontSize="sm" color="fg.muted">
-          {htpc.error instanceof ApiError ? htpc.error.message : "HTPC Companion injoignable."}
+          {htpc.error instanceof ApiError ? htpc.error.message : t("HTPC Companion injoignable.", "HTPC Companion cannot be reached.")}
         </Text>
       </Card>
     );
@@ -331,18 +344,18 @@ function HtpcCompanion() {
           {since !== null ? (
             <Flex align="center" gap="2" fontSize="sm">
               <Spinner size="sm" color="brand.fg" />
-              <Text>Application en cours{current?.parts ? ` (${current.parts.join(", ")})` : ""}…</Text>
+              <Text>{t("Application en cours", "Applying")}{current?.parts ? ` (${current.parts.join(", ")})` : ""}…</Text>
             </Flex>
           ) : shown ? (
             <ApplyResult state={shown.state} parts={shown.parts} message={shown.message} log={apply.data?.log ?? []} />
           ) : null}
           <Flex gap="2">
             <Button flex="1" colorPalette="brand" loading={busy} disabled={!draft || since !== null} onClick={save}>
-              Enregistrer et appliquer
+              {t("Enregistrer et appliquer", "Save and apply")}
             </Button>
             {draft && (
               <Button variant="subtle" onClick={() => setDraft(null)}>
-                Annuler
+                {t("Annuler", "Cancel")}
               </Button>
             )}
           </Flex>
@@ -360,11 +373,11 @@ function ApplyResult({ state, parts, message, log }: { state: string; parts: str
       <Flex align="center" gap="2" color={ok ? "fg.muted" : "red.fg"}>
         {ok ? <CheckCircle weight="fill" /> : <WarningCircle weight="fill" />}
         <Text flex="1">
-          {ok ? `Appliqué : ${parts.join(", ")}` : state === "running" ? "Application en cours…" : `Échec : ${message ?? "voir le journal"}`}
+          {ok ? `${t("Appliqué :", "Applied:")} ${parts.join(", ")}` : state === "running" ? t("Application en cours…", "Applying…") : `${t("Échec :", "Failed:")} ${message ?? t("voir le journal", "see the log")}`}
         </Text>
         {log.length > 0 && (
           <Button size="xs" variant="ghost" onClick={() => setOpen(!open)}>
-            Journal
+            {t("Journal", "Log")}
           </Button>
         )}
       </Flex>
@@ -393,15 +406,15 @@ function ChangePin() {
       .finally(() => setBusy(false));
   };
   return (
-    <Card title="Code des réglages">
+    <Card title={t("Code des réglages", "Settings code")}>
       <Text fontSize="sm" color="fg.muted">
-        {done ? "Code changé : les autres téléphones devront le saisir." : "Changer le code ferme les réglages sur les autres téléphones."}
+        {done ? t("Code changé : les autres téléphones devront le saisir.", "Code changed: other phones will have to enter it.") : t("Changer le code ferme les réglages sur les autres téléphones.", "Changing the code locks the settings on the other phones.")}
       </Text>
       <form onSubmit={submit}>
         <Flex gap="2" mt="2">
-          <PinInput value={pin} onChange={setPin} placeholder="Nouveau code" />
+          <PinInput value={pin} onChange={setPin} placeholder={t("Nouveau code", "New code")} />
           <Button type="submit" variant="subtle" loading={busy} disabled={pin.length < 4}>
-            Changer
+            {t("Changer", "Change")}
           </Button>
         </Flex>
       </form>

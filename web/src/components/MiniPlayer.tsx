@@ -5,6 +5,7 @@ import { useNavigate } from "react-router";
 import { imageUrl, sendPlayback, type NowPlaying } from "../api";
 import { tap } from "../format";
 import { notifyError } from "../toaster";
+import { t } from "../i18n";
 
 export function MiniPlayer({ nowPlaying }: { nowPlaying: NowPlaying }) {
   const navigate = useNavigate();
@@ -31,11 +32,11 @@ export function MiniPlayer({ nowPlaying }: { nowPlaying: NowPlaying }) {
             {item.grandparentTitle ?? item.title}
           </Text>
           <Text fontSize="xs" color="fg.muted" lineClamp={1}>
-            {item.grandparentTitle ? item.title : state === "paused" ? "En pause" : "En lecture"}
+            {item.grandparentTitle ? item.title : state === "paused" ? t("En pause", "Paused") : t("En lecture", "Playing")}
           </Text>
         </Box>
         <IconButton
-          aria-label={playing ? "Pause" : "Lecture"}
+          aria-label={playing ? "Pause" : t("Lecture", "Play")}
           variant="ghost"
           size="lg"
           fontSize="24px"

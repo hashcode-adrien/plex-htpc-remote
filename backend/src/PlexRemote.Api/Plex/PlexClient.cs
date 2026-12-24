@@ -26,7 +26,7 @@ public sealed class PlexOptions
 public sealed record PlayerTimeline(string State, long Time, long Duration, string? RatingKey);
 
 /// <summary>Plex player not found (Plex HTPC closed or not signed in).</summary>
-public sealed class PlayerUnavailableException() : Exception("Plex HTPC n'est pas lancé ou n'est pas visible du serveur Plex.");
+public sealed class PlayerUnavailableException() : Exception(Texts.T("Plex HTPC n'est pas lancé ou n'est pas visible du serveur Plex.", "Plex HTPC is not running or the Plex server cannot see it."));
 
 /// <summary>
 /// Accès au serveur Plex. Les commandes au lecteur (protocole Companion) passent par le serveur

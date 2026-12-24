@@ -1,9 +1,10 @@
 import { Toaster as ChakraToaster, Portal, Toast, createToaster } from "@chakra-ui/react";
+import { t } from "./i18n";
 
 export const toaster = createToaster({ placement: "top", pauseOnPageIdle: true, max: 2 });
 
 export function notifyError(error: unknown) {
-  toaster.create({ type: "error", title: error instanceof Error ? error.message : "Erreur", duration: 4000 });
+  toaster.create({ type: "error", title: error instanceof Error ? error.message : t("Erreur", "Error"), duration: 4000 });
 }
 
 export function Toaster() {

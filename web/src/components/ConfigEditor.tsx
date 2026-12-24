@@ -1,68 +1,69 @@
 import { Box, Input, NativeSelect, Stack, Switch, Text, Textarea } from "@chakra-ui/react";
 import type { ReactNode } from "react";
 import type { Json } from "../api";
+import { t } from "../i18n";
 
 type JsonObject = { [key: string]: Json };
 
 /** Libellés des clés de config.json (HTPC Companion) ; « * » = n'importe quel nom (ex. application du kiosque). */
 const LABELS: Record<string, string> = {
-  HtpcUser: "Compte affiché sur la télé",
-  Kiosk: "Kiosque",
-  "Kiosk.DefaultMode": "Application par défaut",
-  "Kiosk.HideTaskbar": "Masquer la barre des tâches",
-  "Kiosk.Apps": "Applications",
-  "Kiosk.Apps.*.Processes": "Processus (un par ligne, sans .exe)",
-  "Kiosk.Apps.*.Launch": "Lancement (chemin ou URI)",
-  "Kiosk.Apps.*.PlexHtpc": "Plex HTPC (corrige plex.ini avant le lancement)",
+  HtpcUser: t("Compte affiché sur la télé", "Account shown on the TV"),
+  Kiosk: t("Kiosque", "Kiosk"),
+  "Kiosk.DefaultMode": t("Application par défaut", "Default app"),
+  "Kiosk.HideTaskbar": t("Masquer la barre des tâches", "Hide the taskbar"),
+  "Kiosk.Apps": t("Applications", "Apps"),
+  "Kiosk.Apps.*.Processes": t("Processus (un par ligne, sans .exe)", "Processes (one per line, without .exe)"),
+  "Kiosk.Apps.*.Launch": t("Lancement (chemin ou URI)", "Launch (path or URI)"),
+  "Kiosk.Apps.*.PlexHtpc": t("Plex HTPC (corrige plex.ini avant le lancement)", "Plex HTPC (fixes plex.ini before launch)"),
   Plex: "Plex HTPC",
-  "Plex.DisableScreensaver": "Désactiver l'économiseur de Plex",
-  "Plex.AudioDeviceNameMatch": "Sortie audio (expression sur le nom)",
-  "Plex.PreferredAudioDeviceIds": "Sorties audio préférées (identifiants, un par ligne)",
-  "Plex.AudioDeviceKind": "Type de sortie audio",
-  "Plex.AudioWaitSeconds": "Attente de la sortie audio (s)",
-  Output: "Télé ou ampli éteints",
-  "Output.Type": "Détection",
-  "Output.AudioDeviceNameMatch": "Sortie audio (expression sur le nom)",
-  "Output.OnAudioDeviceIds": "Sorties « allumé » (identifiants, un par ligne)",
-  "Output.Host": "Adresse de l'ampli",
-  "Output.Port": "Port de l'ampli",
-  Screensaver: "Économiseur d'écran (Aerial)",
-  "Screensaver.Mode": "Vidéos",
-  "Screensaver.WindowsHdr": "HDR de Windows",
-  "Screensaver.TimeoutSeconds": "Délai avant l'économiseur (s)",
-  "Screensaver.HdrVideoFolder": "Dossier des vidéos HDR",
-  "Screensaver.AerialVersion": "Version d'Aerial",
-  "Screensaver.AerialSha256": "Empreinte SHA-256 d'Aerial",
-  "Screensaver.ProcessName": "Processus d'Aerial",
-  Power: "Alimentation",
-  "Power.NoLockOnDisplayOff": "Ne pas verrouiller quand l'écran s'éteint",
-  "Power.DisplayOffMinutes": "Extinction de l'écran (min, 0 = jamais)",
-  Unlock: "Déverrouillage par Home Assistant",
-  "Unlock.HomeAssistantIp": "Adresse IP de Home Assistant",
-  "Unlock.ApiPort": "Port de l'API",
-  "Unlock.ArmSeconds": "Durée de validité d'une demande (s)",
-  "Unlock.DisconnectOtherSessions": "Déconnecter les autres sessions",
+  "Plex.DisableScreensaver": t("Désactiver l'économiseur de Plex", "Disable Plex's screensaver"),
+  "Plex.AudioDeviceNameMatch": t("Sortie audio (expression sur le nom)", "Audio output (pattern on the name)"),
+  "Plex.PreferredAudioDeviceIds": t("Sorties audio préférées (identifiants, un par ligne)", "Preferred audio outputs (IDs, one per line)"),
+  "Plex.AudioDeviceKind": t("Type de sortie audio", "Audio output type"),
+  "Plex.AudioWaitSeconds": t("Attente de la sortie audio (s)", "Wait for the audio output (s)"),
+  Output: t("Télé ou ampli éteints", "TV or receiver off"),
+  "Output.Type": t("Détection", "Detection"),
+  "Output.AudioDeviceNameMatch": t("Sortie audio (expression sur le nom)", "Audio output (pattern on the name)"),
+  "Output.OnAudioDeviceIds": t("Sorties « allumé » (identifiants, un par ligne)", "Outputs meaning “on” (IDs, one per line)"),
+  "Output.Host": t("Adresse de l'ampli", "Receiver address"),
+  "Output.Port": t("Port de l'ampli", "Receiver port"),
+  Screensaver: t("Économiseur d'écran (Aerial)", "Screensaver (Aerial)"),
+  "Screensaver.Mode": t("Vidéos", "Videos"),
+  "Screensaver.WindowsHdr": t("HDR de Windows", "Windows HDR"),
+  "Screensaver.TimeoutSeconds": t("Délai avant l'économiseur (s)", "Delay before the screensaver (s)"),
+  "Screensaver.HdrVideoFolder": t("Dossier des vidéos HDR", "HDR video folder"),
+  "Screensaver.AerialVersion": t("Version d'Aerial", "Aerial version"),
+  "Screensaver.AerialSha256": t("Empreinte SHA-256 d'Aerial", "Aerial SHA-256 hash"),
+  "Screensaver.ProcessName": t("Processus d'Aerial", "Aerial process"),
+  Power: t("Alimentation", "Power"),
+  "Power.NoLockOnDisplayOff": t("Ne pas verrouiller quand l'écran s'éteint", "Do not lock when the display turns off"),
+  "Power.DisplayOffMinutes": t("Extinction de l'écran (min, 0 = jamais)", "Turn the display off after (min, 0 = never)"),
+  Unlock: t("Déverrouillage par Home Assistant", "Unlock from Home Assistant"),
+  "Unlock.HomeAssistantIp": t("Adresse IP de Home Assistant", "Home Assistant IP address"),
+  "Unlock.ApiPort": t("Port de l'API", "API port"),
+  "Unlock.ArmSeconds": t("Durée de validité d'une demande (s)", "How long a request stays valid (s)"),
+  "Unlock.DisconnectOtherSessions": t("Déconnecter les autres sessions", "Disconnect other sessions"),
   SystemBridge: "System Bridge",
   "SystemBridge.Port": "Port",
-  "SystemBridge.ExePath": "Programme",
-  "SystemBridge.HomeAssistantUrl": "Adresse de Home Assistant",
+  "SystemBridge.ExePath": t("Programme", "Program"),
+  "SystemBridge.HomeAssistantUrl": t("Adresse de Home Assistant", "Home Assistant address"),
 };
 
 const CHOICES: Record<string, { value: string; label: string }[]> = {
   "Output.Type": [
-    { value: "audio", label: "Sortie audio HDMI" },
-    { value: "denon", label: "Ampli Denon (Telnet)" },
-    { value: "marantz", label: "Ampli Marantz (Telnet)" },
-    { value: "none", label: "Aucune" },
+    { value: "audio", label: t("Sortie audio HDMI", "HDMI audio output") },
+    { value: "denon", label: t("Ampli Denon (Telnet)", "Denon receiver (Telnet)") },
+    { value: "marantz", label: t("Ampli Marantz (Telnet)", "Marantz receiver (Telnet)") },
+    { value: "none", label: t("Aucune", "None") },
   ],
   "Screensaver.Mode": [
-    { value: "hdr", label: "HDR 4K (fichiers téléchargés)" },
-    { value: "sdr", label: "SDR (catalogue en ligne)" },
+    { value: "hdr", label: t("HDR 4K (fichiers téléchargés)", "4K HDR (downloaded files)") },
+    { value: "sdr", label: t("SDR (catalogue en ligne)", "SDR (online catalog)") },
   ],
   "Screensaver.WindowsHdr": [
-    { value: "on", label: "Activé" },
-    { value: "off", label: "Désactivé" },
-    { value: "unchanged", label: "Inchangé" },
+    { value: "on", label: t("Activé", "On") },
+    { value: "off", label: t("Désactivé", "Off") },
+    { value: "unchanged", label: t("Inchangé", "Unchanged") },
   ],
 };
 
@@ -70,7 +71,7 @@ function labelOf(path: string[]) {
   const exact = path.join(".");
   const wildcard = path.map((p, i) => (i === 2 && path[0] === "Kiosk" && path[1] === "Apps" ? "*" : p)).join(".");
   const last = path[path.length - 1] ?? "";
-  if (last === "Enabled") return "Activé";
+  if (last === "Enabled") return t("Activé", "Enabled");
   return LABELS[exact] ?? LABELS[wildcard] ?? last;
 }
 
@@ -105,7 +106,7 @@ export function ConfigEditor({ value, onChange }: { value: JsonObject; onChange:
   return (
     <Stack gap="4">
       {general.length > 0 && (
-        <Section title="Général">
+        <Section title={t("Général", "General")}>
           {general.map(([k, v]) => (
             <Field key={k} path={[k]} value={v} root={value} onSet={set} />
           ))}

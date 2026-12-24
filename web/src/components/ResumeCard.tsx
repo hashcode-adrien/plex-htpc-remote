@@ -3,6 +3,7 @@ import { Play } from "@phosphor-icons/react";
 import { Link } from "react-router";
 import { imageUrl, type Item } from "../api";
 import { cleanEpisodeTitle, formatClock, formatDuration, seasonEpisode } from "../format";
+import { t } from "../i18n";
 
 /** Carte « Reprendre » pleine largeur : vignette avec progression, série, saison · épisode, titre, temps restant. */
 export function ResumeCard({ item }: { item: Item }) {
@@ -35,7 +36,7 @@ export function ResumeCard({ item }: { item: Item }) {
             </Text>
           )}
           <Text fontWeight="bold" lineClamp={episode ? 1 : 2}>
-            {episode && info ? `Saison ${info.season} · Épisode ${info.episode}` : item.title}
+            {episode && info ? `${t("Saison", "Season")} ${info.season} · ${t("Épisode", "Episode")} ${info.episode}` : item.title}
           </Text>
           {episode && (
             <Text fontSize="sm" color="fg.muted" lineClamp={1}>
@@ -43,7 +44,7 @@ export function ResumeCard({ item }: { item: Item }) {
             </Text>
           )}
           <Text fontSize="xs" color="fg.muted" mt="1" fontVariantNumeric="tabular-nums">
-            {[offset ? `à ${formatClock(offset)}` : null, remaining ? `reste ${remaining}` : null].filter(Boolean).join(" · ")}
+            {[offset ? `${t("à", "at")} ${formatClock(offset)}` : null, remaining ? t(`reste ${remaining}`, `${remaining} left`) : null].filter(Boolean).join(" · ")}
           </Text>
         </Box>
       </Flex>

@@ -5,6 +5,7 @@ import { Link, useSearchParams } from "react-router";
 import { imageUrl, useSearch, type Item } from "../api";
 import { Poster } from "../components/Poster";
 import { episodeCode, formatDuration } from "../format";
+import { t } from "../i18n";
 
 export function SearchPage() {
   const [params, setParams] = useSearchParams();
@@ -28,14 +29,14 @@ export function SearchPage() {
   return (
     <Box px="4" pt="calc(env(safe-area-inset-top) + 16px)">
       <Heading size="2xl" fontWeight="bold" letterSpacing="tight" mb="4">
-        Rechercher
+        {t("Rechercher", "Search")}
       </Heading>
       <InputGroup startElement={<MagnifyingGlass />} endElement={search.isFetching ? <Spinner size="xs" /> : undefined} mb="6">
         <Input
           autoFocus
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Film, série, épisode…"
+          placeholder={t("Film, série, épisode…", "Movie, show, episode…")}
           borderRadius="full"
           bg="bg.muted"
           borderWidth="0"
@@ -56,7 +57,7 @@ export function SearchPage() {
       {episodes.length > 0 && (
         <>
           <Text fontSize="sm" fontWeight="semibold" color="fg.muted" mb="2">
-            Épisodes
+            {t("Épisodes", "Episodes")}
           </Text>
           {episodes.map((i) => (
             <EpisodeLink key={i.ratingKey} item={i} />
@@ -66,7 +67,7 @@ export function SearchPage() {
 
       {query.trim().length >= 2 && !search.isFetching && results.length === 0 && (
         <Center py="10" color="fg.muted">
-          Aucun résultat
+          {t("Aucun résultat", "No results")}
         </Center>
       )}
     </Box>

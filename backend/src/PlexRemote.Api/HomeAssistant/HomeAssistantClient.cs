@@ -38,14 +38,14 @@ public sealed class HomeAssistantClient(HttpClient http, IOptions<HomeAssistantO
     {
         if (!Configured)
         {
-            throw new HomeAssistantUnavailableException("Home Assistant n'est pas configuré.");
+            throw new HomeAssistantUnavailableException(Texts.T("Home Assistant n'est pas configuré.", "Home Assistant is not configured."));
         }
 
         var script = Options.PowerOffScript.Replace("script.", "", StringComparison.Ordinal);
         using var response = await http.PostAsync(new Uri($"api/services/script/{script}", UriKind.Relative), new StringContent("{}"), ct);
         if (!response.IsSuccessStatusCode)
         {
-            throw new HomeAssistantUnavailableException($"Home Assistant a refusé la commande ({(int)response.StatusCode}).");
+            throw new HomeAssistantUnavailableException(Texts.T($"Home Assistant a refusé la commande ({(int)response.StatusCode}).", $"Home Assistant refused the command ({(int)response.StatusCode})."));
         }
     }
 }

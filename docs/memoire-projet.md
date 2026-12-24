@@ -21,7 +21,7 @@ Faits techniques : `AGENTS.md`. Environnement : `docs/infra.local.md` (non versi
   L'outil Write crée de l'UTF-8 sans BOM : ajouter le BOM après écriture (`[IO.File]::WriteAllText(p, texte, New-Object Text.UTF8Encoding($true))`).
 - **Pas de commit ni de push sans demande explicite.**
 - **Ne jamais modifier la configuration réseau / Wi-Fi** du PC HTPC (seul le plan d'alimentation Wi-Fi « performances max » est autorisé).
-- Réponses courtes, interface en français, code en C# / PowerShell par défaut.
+- Réponses courtes, code en C# / PowerShell par défaut.
 - Secrets (jetons Plex, Home Assistant) : jamais dans le dépôt ni dans un fichier de mémoire.
 - **Dépôt public** : données de la maison (IP, comptes, nom de la machine, chemins de profils, réglages de sécurité) seulement
   dans `docs/infra.local.md` (ignoré par git), jamais dans un fichier versionné.
@@ -44,6 +44,9 @@ Faits techniques : `AGENTS.md`. Environnement : `docs/infra.local.md` (non versi
   libre pour des projets non commerciaux, usage commercial seulement avec son accord). README en anglais (interface et docs
   internes restent en français). Valeurs de la maison sorties des fichiers versionnés vers `docs/infra.local.md`. Adresse de
   l'ampli : `Install.ps1 -DenonHost` (plus dans `appsettings.json`) ; compte de la télé : `-User`, repris de la tâche existante.
+
+- 2026-12-24 : publication dans `hashcode-adrien/plex-htpc-remote` (historique recréé : ne jamais y
+  pousser les branches de l'ancien dépôt privé, voir `docs/infra.local.md`). Interface aussi en anglais, selon la langue du téléphone.
 
 ## Pièges rencontrés
 

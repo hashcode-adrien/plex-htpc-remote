@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { t } from "./i18n";
 
 export type Library = { key: string; type: "movie" | "show"; title: string };
 
@@ -51,7 +52,7 @@ export type Volume = { level: number; max: number; muted: boolean };
 
 export class ApiError extends Error {}
 
-export const NETWORK_ERROR = "Connexion à la télécommande impossible. Vérifiez le Wi-Fi.";
+export const NETWORK_ERROR = t("Connexion à la télécommande impossible. Vérifiez le Wi-Fi.", "Cannot reach the remote. Check the Wi-Fi.");
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
@@ -78,7 +79,7 @@ async function send(path: string, init?: RequestInit, polling = false) {
 async function request<T>(path: string, init?: RequestInit, polling = false): Promise<T> {
   const response = await send(path, init, polling);
   if (!response.ok) {
-    let message = `Erreur ${response.status}`;
+    let message = `${t("Erreur", "Error")} ${response.status}`;
     try {
       const problem = (await response.json()) as { title?: string };
       if (problem.title) message = problem.title;

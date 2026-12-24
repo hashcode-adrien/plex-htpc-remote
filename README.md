@@ -1,9 +1,30 @@
-# Plex Remote
+# Plex Remote: phone remote control for Plex HTPC
 
-A phone remote for **Plex HTPC** on Windows, installed as a web app (PWA) on the phone's home screen. Browse movies and shows,
-start them on the TV, move around the Plex HTPC interface, control playback, set the AV receiver volume and turn the TV off.
+Control **Plex HTPC** on a Windows home theater PC from your phone's browser. Plex Remote is a self-hosted web app (PWA):
+browse your Plex movies and TV shows, play them on the TV, navigate the Plex HTPC interface, set the volume of a Denon or
+Marantz receiver, and turn the TV off through Home Assistant.
 
-The interface is in French.
+![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D4)
+![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)
+![React 19](https://img.shields.io/badge/React-19-61DAFB)
+[![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial-E5A00D)](LICENSE)
+
+There is no app store and no extra account: open a page on your home network and add it to the home screen. It is designed
+for the iPhone first. The interface is in **English and French** and follows the phone's language.
+
+<p align="center">
+  <img src="docs/images/library.png" width="30%" alt="Movie library with posters and the Continue watching list">
+  <img src="docs/images/show.png" width="30%" alt="TV show page with a Resume button, seasons and episodes">
+  <img src="docs/images/remote.png" width="30%" alt="Plex HTPC remote with playback controls, directional pad and volume slider">
+</p>
+<p align="center">
+  <img src="docs/images/remote-landscape.png" width="75%" alt="The same remote in landscape">
+</p>
+
+<sub>Screenshots of the real app with made-up titles and artwork.</sub>
+
+[Features](#features) · [How it works](#how-it-works) · [Requirements](#requirements) · [Install](#install) ·
+[Troubleshooting](#troubleshooting) · [Development](#development) · [Security](#security)
 
 ## Features
 
@@ -50,15 +71,21 @@ Phone (PWA) ──HTTP :5180──► PlexRemote.exe ──► Plex Media Server
 
 ## Install
 
-From an administrator PowerShell on the HTPC:
+You need a [Plex token](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/) for the
+server. From an administrator PowerShell on the HTPC:
 
 ```powershell
-# Plex token (never committed): user secret, or -PlexToken
-dotnet user-secrets set Plex:Token <token> --id plex-remote
+git clone https://github.com/hashcode-adrien/plex-htpc-remote.git
+cd plex-htpc-remote
 
 deploy\Publish.ps1                                   # builds the PWA and the API into publish\
-deploy\Install.ps1 -User <tv-account> -DenonHost <receiver-ip> [-HaToken <token>]
+deploy\Install.ps1 -User <tv-account> -PlexToken <token>
 ```
+
+`<tv-account>` is the Windows account whose session is shown on the TV. Optional parameters:
+
+- `-DenonHost <receiver-ip>`: volume control on a Denon or Marantz receiver;
+- `-HaToken <token>`: Home Assistant token for the power-off button.
 
 `Install.ps1` does the following:
 
@@ -70,7 +97,8 @@ deploy\Install.ps1 -User <tv-account> -DenonHost <receiver-ip> [-HaToken <token>
 On later runs the account, receiver and tokens are kept, so `deploy\Deploy.ps1` alone rebuilds, reinstalls and checks the
 app. To uninstall: `deploy\Install.ps1 -Uninstall`.
 
-On the phone, open `http://<pc-name>:5180` and add it to the home screen.
+On the phone, open `http://<pc-name>:5180` and add it to the home screen. Then open Settings (the gear icon) and choose the
+PIN code.
 
 ### Configuration
 
@@ -91,7 +119,20 @@ The secrets (`Plex:Token`, `HomeAssistant:Token`, `HtpcCompanion:AdminKey`) and 
 
 HTPC Companion is a separate project: kiosk mode, unlocking the session from Home Assistant, and starting Plex HTPC on demand.
 When it is installed before Plex Remote, the Settings screen also edits its configuration through its local admin API.
-Without it, that part of the screen reports the service as unavailable; everything else works.
+Without it, that part of the screen reports the service as unavailable; everything else works. Messages that come from HTPC
+Companion itself may be in French.
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+| --- | --- |
+| Home, options and info buttons are missing | Plex Remote is not running in the session shown on the TV. Log on with the account given to `-User`. |
+| Those buttons return an error | Plex HTPC is not in the foreground, or the session is locked. |
+| No volume slider | No receiver address: run `Install.ps1` again with `-DenonHost`. |
+| No power-off button | No Home Assistant token: run `Install.ps1` again with `-HaToken`. |
+| The page does not open on the phone | The firewall rule covers private networks only: check that Windows treats your network as private. |
+
+The log is in `%ProgramData%\PlexRemote\logs\plex-remote.log` (administrator rights required).
 
 ## Development
 
@@ -104,10 +145,11 @@ Notes on Plex HTPC's internal behaviour and the project's conventions are in [AG
 
 ## Security
 
-The remote has no authentication: anyone on the home network can control playback. Only the Settings screen needs a PIN.
+The remote has no authentication: anyone on the home network can control playback. Only the Settings screen needs a PIN,
+chosen the first time it is opened, so set it right after installing.
 **Do not expose port 5180 to the Internet.** The Plex and Home Assistant tokens never leave the server.
 
-## Licence
+## License
 
 [PolyForm Noncommercial 1.0.0](LICENSE). You may use, modify and share it for any **noncommercial** purpose. Commercial use
 requires the author's permission: open an issue to ask.

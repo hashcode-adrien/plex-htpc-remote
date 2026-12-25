@@ -31,8 +31,8 @@ if ($LASTEXITCODE) { throw "dotnet publish a échoué ($LASTEXITCODE)." }
 
 if ($Package) {
     New-Item -ItemType Directory -Force (Join-Path $stage 'deploy') | Out-Null
-    Copy-Item (Join-Path $PSScriptRoot 'Install.ps1') (Join-Path $stage 'deploy')
-    foreach ($f in 'README.md', 'LICENSE') { Copy-Item (Join-Path $root $f) $stage }
+    foreach ($f in 'Install.ps1', 'QrCode.ps1') { Copy-Item (Join-Path $PSScriptRoot $f) (Join-Path $stage 'deploy') }
+    foreach ($f in 'Setup.cmd', 'Setup.ps1', 'README.md', 'LICENSE') { Copy-Item (Join-Path $root $f) $stage }
 
     # Licences des bibliothèques incluses dans la PWA (dépendances de production) et du runtime .NET.
     $web = Join-Path $root 'web'

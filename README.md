@@ -71,37 +71,45 @@ Phone (PWA) ──HTTP :5180──► PlexRemote.exe ──► Plex Media Server
 
 ## Install
 
-You need a [Plex token](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/) for the
-server.
+On the PC connected to the TV, with Plex Media Server running:
 
 1. Download `plex-remote-<version>.zip` from the [latest release](https://github.com/hashcode-adrien/plex-htpc-remote/releases/latest)
-   and extract it on the HTPC.
-2. In the extracted folder, from an **administrator** PowerShell:
+   and extract it.
+2. Double-click **`Setup.cmd`**. If Windows shows a warning, choose "More info", then "Run anyway": the download is not signed.
+3. Scan the QR code with your phone, add the page to the home screen, then open Settings (the gear icon) and choose the PIN code.
 
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File deploy\Install.ps1 -User <tv-account> -PlexToken <token>
-   ```
+Setup finds the Windows account shown on the TV and the Plex token by itself, and asks only if it cannot. It then offers two
+options: a Denon or Marantz receiver, and [HTPC Companion](#htpc-companion-optional).
 
-`<tv-account>` is the Windows account whose session is shown on the TV. Optional parameters:
+To update, extract the new release and run `Setup.cmd` again: your settings are kept. `Setup.cmd -CheckOnly` shows what is
+detected without installing anything. To uninstall, from an administrator PowerShell:
+`powershell -ExecutionPolicy Bypass -File deploy\Install.ps1 -Uninstall`.
 
+<details>
+<summary>Install without questions, or from source</summary>
+
+`Setup.cmd` calls `deploy\Install.ps1`, which can be run directly from an administrator PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File deploy\Install.ps1 -User <tv-account> -PlexToken <token>
+```
+
+- `-User`: Windows account whose session is shown on the TV;
+- `-PlexToken`: [Plex token](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/) of the server;
 - `-DenonHost <receiver-ip>`: volume control on a Denon or Marantz receiver;
 - `-HaToken <token>`: Home Assistant token for the power-off button.
 
-`Install.ps1` does the following:
+From source, clone the repository and run `deploy\Publish.ps1` first. After that, `deploy\Deploy.ps1` alone rebuilds,
+reinstalls and checks the app.
+
+</details>
+
+The installer:
 
 - copies the app to `%ProgramFiles%\PlexRemote`;
 - writes the secrets to `%ProgramData%\PlexRemote\secrets.json`, readable only by administrators, SYSTEM and the TV account;
 - opens TCP port 5180 on private networks;
 - registers the `PlexRemote` scheduled task that starts the app when the TV account logs on.
-
-To update, extract the new release and run `Install.ps1` without parameters: the account, receiver and tokens are kept.
-To uninstall: `Install.ps1 -Uninstall`.
-
-To build from source instead, clone the repository and run `deploy\Publish.ps1` before `Install.ps1`. After that,
-`deploy\Deploy.ps1` alone rebuilds, reinstalls and checks the app.
-
-On the phone, open `http://<pc-name>:5180` and add it to the home screen. Then open Settings (the gear icon) and choose the
-PIN code.
 
 ### Configuration
 
@@ -131,7 +139,7 @@ Companion itself may be in French.
 | --- | --- |
 | Home, options and info buttons are missing | Plex Remote is not running in the session shown on the TV. Log on with the account given to `-User`. |
 | Those buttons return an error | Plex HTPC is not in the foreground, or the session is locked. |
-| No volume slider | No receiver address: run `Install.ps1` again with `-DenonHost`. |
+| No volume slider | No receiver address: run `Setup.cmd` again and type it. |
 | No power-off button | No Home Assistant token: run `Install.ps1` again with `-HaToken`. |
 | The page does not open on the phone | The firewall rule covers private networks only: check that Windows treats your network as private. |
 

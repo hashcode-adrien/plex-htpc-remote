@@ -20,7 +20,8 @@ backend/                       # .NET 11, Directory.Build.props (warnings = erre
     Keyboard/KeyboardSender.cs # touches clavier à Plex HTPC (SendInput, session de l'écran)
     FileLogger.cs              # journal fichier (version installée, sans console)
     Program.cs                 # routes /api/*
-deploy/                        # Publish.ps1 (build), Install.ps1 (admin : installation et tâche planifiée)
+Setup.cmd, Setup.ps1           # installation guidée (double-clic) : détection, questions, HTPC Companion, QR code ; appelle deploy/Install.ps1
+deploy/                        # Publish.ps1 (build), Install.ps1 (admin : installation et tâche planifiée), QrCode.ps1
 web/                           # React 19, Vite, TypeScript strict, Chakra UI 3, TanStack Query, React Router, Phosphor
 ```
 
@@ -169,7 +170,9 @@ Journal : `%ProgramData%\PlexRemote\logs\plex-remote.log`. L'instance installée
 ## Versions publiées (GitHub)
 
 `.github/workflows/release.yml` : un tag `v<version>` (identique à `<Version>` de `PlexRemote.Api.csproj`) construit
-`deploy\Publish.ps1 -Package` et publie `plex-remote-<version>.zip` (runtime .NET inclus, `deploy\Install.ps1` + `publish\`).
+`deploy\Publish.ps1 -Package` et publie `plex-remote-<version>.zip` (runtime .NET inclus, `Setup.cmd`, `deploy\` + `publish\`).
+`Setup.ps1` : doit rester compatible PowerShell 5.1 ; `-CheckOnly` = détection sans rien installer (à lancer en élevé pour tester).
+Jeton Plex lu dans le registre des comptes connectés (HKEY_USERS) et essayé sur le serveur avant usage, jamais affiché.
 Piège : les variables PowerShell ignorent la casse (`$port` écrasait `$Port` dans `Install.ps1` : pare-feu ouvert sur 5098 au lieu
 de 5180 quand HTPC Companion était installé, corrigé le 2026-12-25).
 

@@ -47,6 +47,8 @@ Faits techniques : `AGENTS.md`. Environnement : `docs/infra.local.md` (non versi
 
 - 2026-12-24 : publication dans `hashcode-adrien/plex-htpc-remote` (historique recréé : ne jamais y
   pousser les branches de l'ancien dépôt privé, voir `docs/infra.local.md`). Interface aussi en anglais, selon la langue du téléphone.
+- 2026-12-25 : installation simplifiée (demande de l'utilisateur) : archive prête à l'emploi et `Setup.cmd` ; reste à déplacer les réglages
+  Denon et Home Assistant dans l'écran Réglages.
 
 ## Pièges rencontrés
 

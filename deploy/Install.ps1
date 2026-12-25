@@ -107,13 +107,19 @@ $htpcSettings = Join-Path $env:ProgramData 'HtpcCompanion\secrets\unlock-setting
 if (Test-Path $htpcSettings) {
     $htpc = Get-Content $htpcSettings -Raw | ConvertFrom-Json
     if ($htpc.AdminApiKey) {
-        $port = if ($htpc.ApiPort) { $htpc.ApiPort } else { 5098 }
-        $secrets.HtpcCompanion = @{ AdminKey = $htpc.AdminApiKey; BaseUrl = "http://127.0.0.1:$port" }
+        # Pas « $port » : PowerShell ignore la casse, ce serait $Port (5180) de l'application.
+        $htpcPort = if ($htpc.ApiPort) { $htpc.ApiPort } else { 5098 }
+        $secrets.HtpcCompanion = @{ AdminKey = $htpc.AdminApiKey; BaseUrl = "http://127.0.0.1:$htpcPort" }
     } else { Write-Warning 'HTPC Companion sans AdminApiKey : relancer son Install.ps1 -Only Unlock, puis ce script.' }
 } else { Write-Warning "HTPC Companion non installé ($htpcSettings) : ses réglages ne seront pas accessibles." }
 $secrets | ConvertTo-Json | Set-Content -Path $existing -Encoding utf8
 
-if (-not (Get-NetFirewallRule -DisplayName 'Plex Remote' -ErrorAction SilentlyContinue)) {
+$rule = Get-NetFirewallRule -DisplayName 'Plex Remote' -ErrorAction SilentlyContinue
+if ($rule -and ($rule | Get-NetFirewallPortFilter).LocalPort -ne "$Port") {
+    Write-Host "Pare-feu : règle existante corrigée (port $Port)…"
+    $rule | Set-NetFirewallRule -LocalPort $Port
+}
+if (-not $rule) {
     Write-Host "Pare-feu : ouverture du port $Port (réseaux privés)…"
     New-NetFirewallRule -DisplayName 'Plex Remote' -Direction Inbound -Protocol TCP -LocalPort $Port -Profile Private -Action Allow | Out-Null
 }

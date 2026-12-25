@@ -64,7 +64,7 @@ Phone (PWA) ──HTTP :5180──► PlexRemote.exe ──► Plex Media Server
 
 - Windows 10/11 PC running **Plex HTPC** and **Plex Media Server**. The server's address must be reachable from the player;
   the default, `127.0.0.1`, works when both run on the same PC.
-- To build: [.NET 11 SDK](https://dotnet.microsoft.com/) and Node.js 22+.
+- Nothing else to install with a release zip. To build from source: [.NET 11 SDK](https://dotnet.microsoft.com/) and Node.js 22+.
 - Optional:
   - a Denon or Marantz receiver with network control (Telnet);
   - Home Assistant with a script that turns the TV off.
@@ -72,15 +72,15 @@ Phone (PWA) ──HTTP :5180──► PlexRemote.exe ──► Plex Media Server
 ## Install
 
 You need a [Plex token](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/) for the
-server. From an administrator PowerShell on the HTPC:
+server.
 
-```powershell
-git clone https://github.com/hashcode-adrien/plex-htpc-remote.git
-cd plex-htpc-remote
+1. Download `plex-remote-<version>.zip` from the [latest release](https://github.com/hashcode-adrien/plex-htpc-remote/releases/latest)
+   and extract it on the HTPC.
+2. In the extracted folder, from an **administrator** PowerShell:
 
-deploy\Publish.ps1                                   # builds the PWA and the API into publish\
-deploy\Install.ps1 -User <tv-account> -PlexToken <token>
-```
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File deploy\Install.ps1 -User <tv-account> -PlexToken <token>
+   ```
 
 `<tv-account>` is the Windows account whose session is shown on the TV. Optional parameters:
 
@@ -94,8 +94,11 @@ deploy\Install.ps1 -User <tv-account> -PlexToken <token>
 - opens TCP port 5180 on private networks;
 - registers the `PlexRemote` scheduled task that starts the app when the TV account logs on.
 
-On later runs the account, receiver and tokens are kept, so `deploy\Deploy.ps1` alone rebuilds, reinstalls and checks the
-app. To uninstall: `deploy\Install.ps1 -Uninstall`.
+To update, extract the new release and run `Install.ps1` without parameters: the account, receiver and tokens are kept.
+To uninstall: `Install.ps1 -Uninstall`.
+
+To build from source instead, clone the repository and run `deploy\Publish.ps1` before `Install.ps1`. After that,
+`deploy\Deploy.ps1` alone rebuilds, reinstalls and checks the app.
 
 On the phone, open `http://<pc-name>:5180` and add it to the home screen. Then open Settings (the gear icon) and choose the
 PIN code.
@@ -117,7 +120,7 @@ The secrets (`Plex:Token`, `HomeAssistant:Token`, `HtpcCompanion:AdminKey`) and 
 
 ### HTPC Companion (optional)
 
-HTPC Companion is a separate project: kiosk mode, unlocking the session from Home Assistant, and starting Plex HTPC on demand.
+[HTPC Companion](https://github.com/hashcode-adrien/htpc-companion) is a separate project: kiosk mode, unlocking the session from Home Assistant, and starting Plex HTPC on demand.
 When it is installed before Plex Remote, the Settings screen also edits its configuration through its local admin API.
 Without it, that part of the screen reports the service as unavailable; everything else works. Messages that come from HTPC
 Companion itself may be in French.

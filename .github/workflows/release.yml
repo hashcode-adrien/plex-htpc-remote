@@ -1,0 +1,44 @@
+name: release
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Script syntax check (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          $bad = 0
+          Get-ChildItem deploy -Filter *.ps1 | ForEach-Object {
+            $e = $null; [void][Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$e)
+            if ($e) { $bad++; Write-Host "$($_.Name): $($e[0].Message)" }
+          }
+          if ($bad) { exit 1 }
+      - name: Build and package
+        shell: pwsh
+        run: ./deploy/Publish.ps1 -Package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: dist/*.zip
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = "dist/plex-remote-$($env:GITHUB_REF_NAME.TrimStart('v')).zip"
+          if (-not (Test-Path $zip)) { throw "$zip not found: the tag must match <Version> in PlexRemote.Api.csproj" }
+          gh release create $env:GITHUB_REF_NAME $zip --title "Plex Remote $env:GITHUB_REF_NAME" --generate-notes --verify-tag
+          if ($LASTEXITCODE) { exit 1 }

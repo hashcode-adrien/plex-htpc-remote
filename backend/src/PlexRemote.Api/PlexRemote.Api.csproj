@@ -6,6 +6,7 @@
     <RootNamespace>PlexRemote.Api</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>PlexRemote</AssemblyName>
+    <Version>1.0.0</Version>
   </PropertyGroup>
   <!-- Version installée (Release) : sans fenêtre de console, lancée dans la session de la télé (une console volerait le focus). -->
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">

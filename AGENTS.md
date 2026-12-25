@@ -166,6 +166,13 @@ de Plex HTPC et du serveur Plex sont dans le profil du compte de la télé : `C:
 Journal : `%ProgramData%\PlexRemote\logs\plex-remote.log`. L'instance installée occupe le port 5180 : en développement,
 `dotnet run --urls http://*:5181` et adapter le proxy de Vite. Scripts `.ps1` en UTF-8 avec BOM (PowerShell 5.1).
 
+## Versions publiées (GitHub)
+
+`.github/workflows/release.yml` : un tag `v<version>` (identique à `<Version>` de `PlexRemote.Api.csproj`) construit
+`deploy\Publish.ps1 -Package` et publie `plex-remote-<version>.zip` (runtime .NET inclus, `deploy\Install.ps1` + `publish\`).
+Piège : les variables PowerShell ignorent la casse (`$port` écrasait `$Port` dans `Install.ps1` : pare-feu ouvert sur 5098 au lieu
+de 5180 quand HTPC Companion était installé, corrigé le 2026-12-25).
+
 ## À faire
 
 - Lancer Plex HTPC à distance s'il est fermé (scripts HA `voir_un_film` / HTPC Companion).

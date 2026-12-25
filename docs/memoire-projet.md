@@ -39,7 +39,7 @@ Faits techniques : `AGENTS.md`. Environnement : `docs/infra.local.md` (non versi
 - 2026-12-17 : **toute la configuration se fait dans l'écran Réglages de Plex Remote** (port 5180) : volume, mot de passe du
   déverrouillage, configuration de HTPC Companion. Protégé par un **code PIN** (choix de l'utilisateur ; la télécommande reste
   libre d'accès). HTPC Companion n'utilise plus PulseUnlock : son propre fournisseur d'identification (C#, .NET Framework 4.8),
-  réécrit sans code PulseUnlock (GPL-3.0, HTPC Companion est MIT).
+  réécrit sans code PulseUnlock (GPL-3.0, HTPC Companion est sous PolyForm Noncommercial 1.0.0 depuis le 2026-12-25, comme Plex Remote).
 - 2026-12-17 : préparation d'un dépôt GitHub public. Licence **PolyForm Noncommercial 1.0.0** (choix de l'utilisateur : réutilisation
   libre pour des projets non commerciaux, usage commercial seulement avec son accord). README en anglais (interface et docs
   internes restent en français). Valeurs de la maison sorties des fichiers versionnés vers `docs/infra.local.md`. Adresse de
